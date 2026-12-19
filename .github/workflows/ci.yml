@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 -m py_compile bin/pantheme temas/matrix/animado tests/vm/*.py
           python3 bin/pantheme --help > /dev/null
+          python3 -m unittest discover -s tests -p test_pillow.py
 
   smoke:
     # Steps that don't need a desktop session, in a throwaway Ubuntu 24.04

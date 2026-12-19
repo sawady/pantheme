@@ -108,6 +108,9 @@ Variables de entorno:
                 "No existe el tema '{name}'. Escribí `pantheme` para ver la lista."),
     "downloading_palette": ("Downloading the {name} palette…", "Descargando la paleta de {name}…"),
     "downloading_walls": ("Downloading the {name} wallpapers…", "Descargando los fondos de {name}…"),
+    "pillow_required": (
+        "Converting wallpapers requires Pillow. Install it with `sudo apt install python3-pil`.",
+        "Convertir fondos requiere Pillow. Instalalo con `sudo apt install python3-pil`."),
     "no_colors": ("Theme {name} has no colors.toml", "El tema {name} no tiene colors.toml"),
     "download_failed": (
         "Could not download {name} from GitHub ({error}).\n"
@@ -248,7 +251,6 @@ def download(name):
         colors.write_bytes(fetch(entries["colors.toml"]["download_url"]))
     if not wdir.exists() or not any(wdir.glob("*.jpg")):
         print(t("downloading_walls", name=name))
-        from PIL import Image
         wdir.mkdir(parents=True, exist_ok=True)
         try:
             bgs = json.loads(fetch(f"{API}/{name}/backgrounds"))
@@ -258,11 +260,19 @@ def download(name):
             if not re.search(r"\.(jpe?g|png|webp)$", e["name"], re.I) or e["name"].startswith("omarchy."):
                 continue
             src = wdir / e["name"]
-            src.write_bytes(fetch(e["download_url"]))
             dst = src.with_suffix(".jpg")
-            if src != dst:
-                Image.open(src).convert("RGB").save(dst, quality=95)
-                src.unlink()
+            if src == dst:
+                src.write_bytes(fetch(e["download_url"]))
+                continue
+            try:
+                from PIL import Image
+            except ModuleNotFoundError as error:
+                if error.name != "PIL":
+                    raise
+                sys.exit(t("pillow_required"))
+            src.write_bytes(fetch(e["download_url"]))
+            Image.open(src).convert("RGB").save(dst, quality=95)
+            src.unlink()
     c = tomllib.loads(colors.read_text())
     c.setdefault("orange", c.get("bright_yellow", c["yellow"]))
     return c

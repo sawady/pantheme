@@ -23,6 +23,9 @@ log in Spanish, with the reasoning behind each decision, is in
 
 ### Fixed
 
+- Themes without wallpapers or with only JPEG wallpaper files ending in `.jpg`
+  can now be applied without Pillow. If conversion needs Pillow, `pantheme`
+  prints an installation hint instead of a traceback.
 - `./install.sh uninstall theme` also removes a downloaded palette that sits
   in a folder with bundled files.
 - With `PANTHEME_WALLPAPERS` outside `$HOME`, `./install.sh uninstall` left the
